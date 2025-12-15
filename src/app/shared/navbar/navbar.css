@@ -1,0 +1,41 @@
+.navbar-nav .nav-item .nav-link:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.cart-badge {
+  font-size: 0.65rem;     /* smaller text */
+  padding: 2px 6px;       /* smaller pill */
+  border-radius: 50%;     /* nicer round dot */
+  line-height: 1;         /* prevents oversized height */
+}
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+  color: #000;
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+
+.avatar-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #6c757d;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+

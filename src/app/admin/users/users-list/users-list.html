@@ -1,0 +1,128 @@
+<div class="container mt-4">
+
+  <h2>Users</h2>
+
+  <!-- Filters -->
+  <div class="row mt-3 mb-4 g-2">
+    <div class="col-md-4">
+      <input class="form-control"
+             [(ngModel)]="search"
+             (keyup)="loadUsers()"
+             placeholder="Search username or full name">
+    </div>
+
+    <div class="col-md-3">
+      <select class="form-control"
+              [(ngModel)]="status"
+              (change)="loadUsers()">
+        <option value="">Status (All)</option>
+        <option value="ACTIVE">Active</option>
+        <option value="BLOCKED">Blocked</option>
+        <option value="PENDING">Pending</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select class="form-control"
+              [(ngModel)]="role"
+              (change)="loadUsers()">
+        <option value="">Role (All)</option>
+        <option value="ROLE_ADMIN">Admin</option>
+        <option value="ROLE_USER">User</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Profile</th>
+        <th>Username</th>
+        <th>Full Name</th>
+        <th>Roles</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let u of users()">
+
+        <td>
+          <img *ngIf="u.avatarUrl"
+               [src]="u.avatarUrl"
+               width="40"
+               height="40"
+               class="rounded-circle">
+        </td>
+
+        <td>{{ u.username }}</td>
+        <td>{{ u.fullName }}</td>
+
+        <td>
+          <span *ngFor="let r of u.roles"
+                class="badge bg-primary me-1">
+            {{ r }}
+          </span>
+        </td>
+
+        <td>
+          <app-user-status-badge [status]="u.status"></app-user-status-badge>
+        </td>
+
+        <td>{{ u.createdAt | date:'medium' }}</td>
+
+        <td>
+          <button *ngIf="u.status !== 'BLOCKED'"
+                  class="btn btn-warning btn-sm"
+                  (click)="updateStatus(u.id, 'BLOCKED')">
+            Block
+          </button>
+
+          <button *ngIf="u.status === 'BLOCKED'"
+                  class="btn btn-success btn-sm"
+                  (click)="updateStatus(u.id, 'ACTIVE')">
+            Unblock
+          </button>
+
+          <button class="btn btn-danger btn-sm ms-2"
+                  (click)="deleteUser(u.id)">
+            Delete
+          </button>
+
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages() > 1">
+
+  <ul class="pagination">
+
+    <li class="page-item" [class.disabled]="page === 0">
+      <a class="page-link" (click)="changePage(page - 1)">Previous</a>
+    </li>
+
+    <li *ngFor="let _ of [].constructor(totalPages()); index as i"
+        class="page-item"
+        [class.active]="i === page">
+      <a class="page-link" (click)="changePage(i)">
+        {{ i + 1 }}
+      </a>
+    </li>
+
+    <!-- ❌ wrong: totalPages - 1 -->
+    <!-- ✔️ correct: totalPages() - 1 -->
+    <li class="page-item" [class.disabled]="page === totalPages() - 1">
+      <a class="page-link" (click)="changePage(page + 1)">Next</a>
+    </li>
+
+  </ul>
+
+</nav>
+
+
+</div>

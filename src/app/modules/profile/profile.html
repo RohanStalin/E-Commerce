@@ -1,0 +1,127 @@
+<div class="container mt-4" *ngIf="!loading; else loadingBlock">
+  <h2>My Profile</h2>
+
+  <div class="profile-section">
+    <!-- Avatar -->
+    <div class="avatar-wrapper">
+      <img [src]="user.avatarUrl || 'default-avatar.jpg'" class="avatar" />
+
+      <input type="file" hidden #avatarInput (change)="uploadAvatar($event)" />
+      <button class="btn btn-outline-primary btn-sm mt-2" (click)="avatarInput.click()">
+        Change Photo
+      </button>
+    </div>
+
+    <!-- Profile Fields -->
+    <div class="info">
+      <div *ngIf="!editingProfile">
+        <p><strong>Name:</strong> {{ user.fullName }}</p>
+        <p><strong>Email:</strong> {{ user.username }}</p>
+
+        <button class="btn btn-primary" (click)="toggleEdit()">Edit Profile</button>
+      </div>
+
+      <form *ngIf="editingProfile" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <label>Full Name</label>
+        <input class="form-control mb-2" formControlName="fullName" />
+
+        <label>Email</label>
+        <input class="form-control mb-2" formControlName="username" />
+
+        <button class="btn btn-success me-2" type="submit">Save</button>
+        <button class="btn btn-secondary" type="button" (click)="toggleEdit()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Password Change -->
+  <h4>Change Password</h4>
+
+  <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+    <input
+      class="form-control mb-2"
+      type="password"
+      placeholder="Old password"
+      formControlName="oldPassword"
+    />
+    <input
+      class="form-control mb-2"
+      type="password"
+      placeholder="New password"
+      formControlName="newPassword"
+    />
+    <input
+      class="form-control mb-2"
+      type="password"
+      placeholder="Confirm password"
+      formControlName="confirm"
+    />
+
+    <button class="btn btn-warning">Update Password</button>
+  </form>
+
+  <hr />
+
+  <!-- Addresses -->
+  <h4>Addresses</h4>
+
+  <div *ngFor="let a of addresses" class="address-card">
+    <div>
+      <strong>{{ a.fullName }}</strong> - {{ a.phone }}<br />
+      {{ a.street }}, {{ a.city }}, {{ a.state }} - {{ a.postalcode }}<br />
+      {{ a.country }}
+    </div>
+
+    <button class="btn btn-danger btn-sm" (click)="deleteAddress(a.id)">Delete</button>
+  </div>
+
+  <h5 class="mt-3">Add New Address</h5>
+
+  <form [formGroup]="addressForm" (ngSubmit)="saveAddress()">
+    <input class="form-control mb-2" placeholder="Full Name" formControlName="fullName" />
+    <input class="form-control mb-2" placeholder="Phone" formControlName="phone" />
+    <input class="form-control mb-2" placeholder="Street" formControlName="street" />
+    <input class="form-control mb-2" placeholder="City" formControlName="city" />
+    <input class="form-control mb-2" placeholder="State" formControlName="state" />
+    <input class="form-control mb-2" placeholder="Postal Code" formControlName="postalcode" />
+    <input class="form-control mb-2" placeholder="Country" formControlName="country" />
+
+    <button class="btn btn-primary">Save Address</button>
+  </form>
+</div>
+
+<ng-template #loadingBlock>
+  <div class="text-center mt-5">Loading profile...</div>
+</ng-template>
+
+<!-- CROPPER MODAL -->
+<div class="modal-backdrop" *ngIf="cropping"></div>
+
+<div class="cropper-modal" *ngIf="cropping">
+  <div class="cropper-box">
+    <h4 class="cropper-title">Crop Image</h4>
+
+    <!-- Scrollable cropper area -->
+    <div class="cropper-body">
+      <image-cropper
+        [imageChangedEvent]="imageChangeEvent"
+        [maintainAspectRatio]="true"
+        [aspectRatio]="1 / 1"
+        format="png"
+        (imageCropped)="imageCropped($event)"
+      >
+      </image-cropper>
+    </div>
+
+    <!-- Fixed footer -->
+    <div class="cropper-footer">
+      <button class="btn btn-secondary me-2" (click)="cropping = false">Cancel</button>
+      <button class="btn btn-primary" (click)="uploadCropped()" [disabled]="uploadingAvatar">
+        <span *ngIf="!uploadingAvatar">Save</span>
+        <span *ngIf="uploadingAvatar" class="spinner-border spinner-border-sm"></span>
+      </button>
+    </div>
+  </div>
+</div>

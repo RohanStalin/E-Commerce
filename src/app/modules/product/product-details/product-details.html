@@ -1,0 +1,94 @@
+<ng-container>
+  @if (product()) {
+    <div class="container mt-4 product-wrapper">
+      <div class="row">
+
+        <!-- ✅ LEFT: IMAGE SLIDESHOW -->
+        <div class="col-md-6">
+
+          <div *ngIf="product().images?.length; else singleImage">
+            <div id="productCarousel" class="carousel slide">
+
+              <!-- Indicators -->
+              <div class="carousel-indicators">
+                <button
+                  *ngFor="let img of product().images; let i = index"
+                  type="button"
+                  data-bs-target="#productCarousel"
+                  [attr.data-bs-slide-to]="i"
+                  [class.active]="i === 0">
+                </button>
+              </div>
+
+              <!-- Slides -->
+              <div class="carousel-inner">
+                <div
+                  *ngFor="let img of product().images; let i = index"
+                  class="carousel-item"
+                  [class.active]="i === 0">
+
+                  <img
+                    [src]="img.url"
+                    class="d-block w-100"
+                    style="max-height: 400px; object-fit: contain"
+                  />
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+              </button>
+
+              <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- ✅ FALLBACK -->
+          <ng-template #singleImage>
+            <img
+              [src]="product().images?.[0]?.url || '/default.jpg'"
+              class="img-fluid"
+              style="max-height: 400px; object-fit: contain"
+            />
+          </ng-template>
+
+        </div>
+
+        <!-- ✅ RIGHT: PRODUCT DETAILS -->
+        <div class="col-md-6">
+          <h2 class="product-title">{{ product().name }}</h2>
+          <p class="product-brand">{{ product().brand }}</p>
+          <p class="product-description">{{ product().description }}</p>
+          <p class="product-rating">
+  ⭐ {{ product().rating || 'No ratings yet' }}
+</p>
+
+          <h3 class="product-price">₹{{ product().price }}</h3>
+
+         <span
+  class="stock-badge"
+  [ngClass]="product().stock > 0 ? 'stock-in' : 'stock-out'">
+  {{ product().stock > 0 ? 'In Stock' : 'Out of Stock' }}
+</span>
+
+          <button class="add-to-cart-btn mt-4" (click)="addToCart()">
+            Add to Cart
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ✅ REVIEWS LIST COMPONENT -->  
+      <div class="row mt-5">
+        <div class="col-12">
+          <h3>Customer Reviews</h3>
+          <app-reviews-list [productId]="productId() ?? 0"></app-reviews-list>
+        </div>
+      </div>
+    </div>
+  }
+</ng-container>

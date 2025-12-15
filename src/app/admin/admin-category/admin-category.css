@@ -1,0 +1,8 @@
+.list-group-item {
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.badge {
+  font-size: 11px;
+}

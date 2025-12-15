@@ -1,0 +1,85 @@
+<div class="container mt-4">
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Products (Admin)</h3>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-success" (click)="create()">+ Add Product</button>
+
+      <input
+        class="form-control"
+        style="width: 260px"
+        placeholder="Search name / brand"
+        [(ngModel)]="q"
+        (keyup.enter)="search()"
+      />
+
+      <button class="btn btn-outline-secondary" (click)="search()">Search</button>
+    </div>
+  </div>
+
+  <!-- LOADER -->
+  <div *ngIf="loading" class="text-center mt-5">Loading products...</div>
+
+  <!-- PRODUCT GRID -->
+
+  <div class="admin-table-wrapper admin-list-padding">
+    
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-lg-5 g-2" *ngIf="!loading && products.length">
+        <div class="col" *ngFor="let p of products">
+          <div class="card h-100 admin-card">
+            <!-- IMAGE -->
+            <img [src]="primaryImage(p)" class="card-img-top product-img" alt="{{ p.name }}" />
+
+            <!-- IMAGE COUNT BADGE -->
+            <!-- <div
+          class="badge bg-primary image-count"
+          *ngIf="imageCount(p) > 1">
+          {{ imageCount(p) }} images
+        </div> -->
+
+            <!-- BODY -->
+            <div class="card-body">
+              <h5 class="card-title">{{ p.name }}</h5>
+              <p class="card-text text-muted">{{ p.brand }}</p>
+              <p class="card-text fw-bold">₹{{ p.price }}</p>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="card-footer admin-card-actions">
+              <button class="btn btn-primary btn-sm" (click)="edit(p)">Edit</button>
+
+              <button class="btn btn-danger btn-sm" (click)="remove(p)">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <!-- EMPTY -->
+  <div *ngIf="!loading && !products.length" class="text-center mt-4 text-muted">
+    No products found.
+  </div>
+
+  <!-- ✅ PAGINATION -->
+  <div class="admin-pagination-bar">
+    <div
+      class="d-flex justify-content-center align-items-center gap-3 mt-4"
+      *ngIf="!loading && totalPages > 1"
+    >
+      <button class="btn btn-outline-secondary btn-sm" [disabled]="page === 0" (click)="prevPage()">
+        ◀ Previous
+      </button>
+
+      <span class="fw-bold"> Page {{ page + 1 }} of {{ totalPages }} </span>
+
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="page === totalPages - 1"
+        (click)="nextPage()"
+      >
+        Next ▶
+      </button>
+    </div>
+  </div>
+</div>

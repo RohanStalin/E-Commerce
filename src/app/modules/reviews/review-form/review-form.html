@@ -1,0 +1,20 @@
+ <div class="card p-3 mb-3">
+      <h5 class="mb-2">{{ mode === 'edit' ? 'Edit your review' : 'Write a review' }}</h5>
+
+      <label class="form-label">Rating</label>
+      <app-star-rating [(value)]="model.rating"></app-star-rating>
+
+      <textarea
+        class="form-control mt-2"
+        rows="4"
+        placeholder="Share your experience (optional)"
+        [(ngModel)]="model.comment"
+      ></textarea>
+
+      <div class="mt-2 d-flex gap-2">
+        <button class="btn btn-primary btn-sm" (click)="submit()" [disabled]="submitting">
+          {{ mode === 'edit' ? 'Save' : 'Submit' }}
+        </button>
+        <button class="btn btn-secondary btn-sm" (click)="cancel()" [disabled]="submitting">Cancel</button>
+      </div>
+    </div>

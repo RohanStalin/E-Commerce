@@ -1,0 +1,3 @@
+/* components/reviews-list/reviews-list.css */
+.reviews-root .card { border-radius: 8px; }
+.reviews-root app-star-rating { display:block; }

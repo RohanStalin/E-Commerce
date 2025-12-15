@@ -1,0 +1,96 @@
+<div class="container mt-4">
+
+  <h2 class="text-danger">Deleted Users (Trash)</h2>
+
+  <!-- Search -->
+  <div class="row mt-3 mb-4 g-2">
+    <div class="col-md-4">
+      <input class="form-control"
+             [(ngModel)]="search"
+             (keyup)="loadUsers()"
+             placeholder="Search deleted users">
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading()" class="text-center mb-3">
+    <div class="spinner-border text-danger"></div>
+  </div>
+
+  <!-- Table -->
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Avatar</th>
+        <th>Username</th>
+        <th>Full Name</th>
+        <th>Status</th>
+        <th>Deleted At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let u of users()">
+
+        <td>
+          <img *ngIf="u.avatarUrl"
+               [src]="u.avatarUrl"
+               width="40"
+               height="40"
+               class="rounded-circle">
+        </td>
+
+        <td>{{ u.username }}</td>
+        <td>{{ u.fullName }}</td>
+
+        <td>
+          <span class="badge bg-danger">DELETED</span>
+        </td>
+
+        <td>{{ u.updatedAt | date:'short' }}</td>
+
+        <td>
+          <!-- ✅ RESTORE -->
+          <button class="btn btn-success btn-sm"
+                  (click)="restoreUser(u.id)">
+            Restore
+          </button>
+
+          <!-- ☠️ HARD DELETE -->
+          <button class="btn btn-danger btn-sm ms-2"
+                  (click)="hardDelete(u.id)">
+            Delete Permanently
+          </button>
+        </td>
+
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages() > 1">
+
+    <ul class="pagination">
+
+      <li class="page-item" [class.disabled]="page === 0">
+        <a class="page-link" (click)="changePage(page - 1)">Previous</a>
+      </li>
+
+      <li *ngFor="let _ of [].constructor(totalPages()); index as i"
+          class="page-item"
+          [class.active]="i === page">
+        <a class="page-link" (click)="changePage(i)">
+          {{ i + 1 }}
+        </a>
+      </li>
+
+      <li class="page-item" [class.disabled]="page === totalPages() - 1">
+        <a class="page-link" (click)="changePage(page + 1)">Next</a>
+      </li>
+
+    </ul>
+
+  </nav>
+
+</div>

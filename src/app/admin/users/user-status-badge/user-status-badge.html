@@ -1,0 +1,9 @@
+<span 
+  class="badge"
+  [class.bg-success]="status === 'ACTIVE'"
+  [class.bg-danger]="status === 'BLOCKED'"
+  [class.bg-warning]="status === 'PENDING'">
+
+  {{ status }}
+
+</span>

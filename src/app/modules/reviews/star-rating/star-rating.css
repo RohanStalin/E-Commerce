@@ -1,0 +1,4 @@
+.star-rating { display: inline-flex; gap: 4px; }
+    .star { background:none; border:0; font-size:1.3rem; cursor:pointer; color:#dcdcdc; }
+    .star.filled { color: #f6b042; }
+    .star:focus { outline: 2px solid rgba(0,0,0,0.12); border-radius:4px; }

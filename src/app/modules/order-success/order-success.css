@@ -1,0 +1,21 @@
+.container {
+  max-width: 900px;
+}
+.card {
+  border-radius: 10px;
+}
+.order-success-img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.order-success-thumb {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}

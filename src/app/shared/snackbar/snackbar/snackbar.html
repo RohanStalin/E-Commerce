@@ -1,0 +1,5 @@
+  <div *ngIf="snackbarService.snackbar() as sb" 
+         class="snackbar" 
+         [ngClass]="sb.type">
+      {{ sb.text }}
+    </div>

@@ -1,0 +1,16 @@
+.admin-card {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 12px;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.card-body h4 {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+

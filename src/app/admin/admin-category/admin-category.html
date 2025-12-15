@@ -1,0 +1,105 @@
+<div class="container mt-4">
+  <h2>Manage Categories</h2>
+
+  @if (loading()) {
+    <p>Loading...</p>
+  }
+
+  @if (error()) {
+    <p class="text-danger">{{ error() }}</p>
+  }
+
+  <div class="row mt-4">
+
+    <!-- CATEGORY TREE -->
+    <div class="col-md-7">
+      <button class="btn btn-primary mb-3" (click)="startCreate(null)">
+        + New Root Category
+      </button>
+
+      <ul class="list-group">
+        @for (cat of tree(); track cat.id) {
+          <ng-container
+            [ngTemplateOutlet]="node"
+            [ngTemplateOutletContext]="{ $implicit: cat, level: 0 }">
+          </ng-container>
+        }
+      </ul>
+
+      <ng-template #node let-cat let-level="level">
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <div [style.margin-left.px]="level * 16">
+              <strong>{{ cat.name }}</strong>
+              <span class="text-muted">/{{ cat.slug }}</span>
+              @if (!cat.active) {
+                <span class="badge bg-secondary ms-2">Inactive</span>
+              }
+            </div>
+
+            <div>
+              <button class="btn btn-sm btn-outline-primary me-1" (click)="startCreate(cat.id)">+ Sub</button>
+              <button class="btn btn-sm btn-outline-secondary me-1" (click)="startEdit(cat)">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="delete(cat)">Delete</button>
+            </div>
+          </div>
+
+          @if (cat.subcategories?.length) {
+            <ul class="list-group mt-2">
+              @for (sub of cat.subcategories; track sub.id) {
+                <ng-container
+                  [ngTemplateOutlet]="node"
+                  [ngTemplateOutletContext]="{ $implicit: sub, level: level + 1 }">
+                </ng-container>
+              }
+            </ul>
+          }
+        </li>
+      </ng-template>
+    </div>
+
+    <!-- FORM PANEL -->
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-body">
+          <h5>{{ editingId() ? 'Edit Category' : 'Create Category' }}</h5>
+
+          <div class="mb-3">
+            <label>Name</label>
+            <input class="form-control" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+          </div>
+
+          <div class="mb-3">
+            <label>Parent</label>
+            <select
+              class="form-select"
+              [ngModel]="parentId()"
+              (ngModelChange)="parentId.set($event === '' ? null : +$event)">
+              <option [ngValue]="null">-- Root --</option>
+              @for (c of flat(); track c.id) {
+                <option [ngValue]="c.id">{{ c.name }} ({{ c.slug }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-check mb-3">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="active()"
+              (change)="active.set($event.target.checked)" />
+            <label class="form-check-label">Active</label>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button class="btn btn-secondary me-2" (click)="cancel()">Cancel</button>
+            <button class="btn btn-primary" (click)="save()">
+              {{ editingId() ? 'Update' : 'Create' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

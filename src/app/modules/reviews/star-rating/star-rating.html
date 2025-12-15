@@ -1,0 +1,15 @@
+<div class="star-rating" role="radiogroup" aria-label="Rating">
+      <button
+        *ngFor="let i of stars; index as idx"
+        type="button"
+        class="star"
+        [class.filled]="(idx + 1) <= value"
+        (click)="setRating(idx + 1)"
+        (keydown.enter)="setRating(idx + 1)"
+        [attr.aria-checked]="(idx + 1) === value"
+        aria-role="radio"
+        tabindex="0"
+      >
+        ★
+      </button>
+    </div>

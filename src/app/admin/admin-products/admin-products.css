@@ -1,0 +1,103 @@
+.admin-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+/* Product image */
+.product-img {
+  height: 180px;
+  width: 100%;
+  object-fit: contain;   /* ✅ fills the card */
+  background: #fff;   /* ✅ no grey box */
+  padding: 04px;         /* ✅ removes all inner spacing */
+  display: block;
+}
+
+
+
+/* Image count badge */
+.image-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* Card text spacing */
+.card-body {
+  padding: 8px;    /* ⬇ from 12px */
+}
+
+.card-title {
+  font-size: 14px;  /* ⬇ from 16px */
+  margin-bottom: 2px;
+}
+
+.card-text {
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+
+.card-footer {
+  padding: 6px 8px;  /* ✅ shrink footer */
+  background: #fff;
+  border-top: 1px solid #eee;
+}
+
+.admin-table-wrapper {
+  background: #3d3c3c;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+}
+
+.admin-pagination-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  border-top: 1px solid #e2e5e9;
+  padding: 1px 16px;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+/* prevent content from hiding behind fixed bar */
+.admin-list-padding {
+  padding-bottom: 70px;
+}
+
+.admin-card .btn {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.admin-card-actions {
+  display: flex;
+  justify-content: space-between;  /* ✅ push buttons apart cleanly */
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.admin-card-actions .btn {
+  flex: 1;                /* ✅ equal width buttons */
+  padding: 4px 0;        /* ✅ compact height */
+  font-size: 12px;
+  text-align: center;
+}
+
+
+

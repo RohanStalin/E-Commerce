@@ -1,0 +1,178 @@
+<div class="container mt-4" *ngIf="!loading; else loader">
+  <button class="btn btn-secondary mb-3" (click)="back()">← Back to Orders</button>
+
+  <div class="card p-4 shadow-sm">
+    <h3>Order #{{ order.orderId }}</h3>
+    <p>
+      User: <strong>{{ order.userEmail }}</strong>
+    </p>
+    <p>Placed on: {{ order.createdAt | date : 'medium' }}</p>
+
+    <!-- STATUS -->
+    <h5 class="mt-2" *ngIf="order.returnStatus === 'NONE'">
+      Status:
+      <span class="badge bg-primary" *ngIf="order.status === 'PLACED'">PLACED</span>
+      <span class="badge bg-info" *ngIf="order.status === 'CONFIRMED'">CONFIRMED</span>
+      <span class="badge bg-warning" *ngIf="order.status === 'SHIPPED'">SHIPPED</span>
+      <span class="badge bg-success" *ngIf="order.status === 'DELIVERED'">DELIVERED</span>
+      <span class="badge bg-danger" *ngIf="order.status === 'CANCELLED'">CANCELLED</span>
+    </h5>
+
+    <!-- PAYMENT -->
+    <h5 class="mt-2">
+      Payment:
+      <span class="badge bg-success" *ngIf="order.paymentStatus === 'SUCCESS'">SUCCESS</span>
+      <span class="badge bg-warning" *ngIf="order.paymentStatus === 'PENDING'">PENDING</span>
+      <span class="badge bg-danger" *ngIf="order.paymentStatus === 'FAILED'">FAILED</span>
+      <span class="badge bg-secondary" *ngIf="order.paymentStatus === 'REFUNDED'">REFUNDED</span>
+    </h5>
+
+    <!-- RETURN STATUS -->
+<h5 class="mt-2" *ngIf="order.returnStatus && order.returnStatus !== 'NONE'">
+  Return:
+  <span class="badge bg-warning" *ngIf="order.returnStatus === 'REQUESTED'">REQUESTED</span>
+  <span class="badge bg-info" *ngIf="order.returnStatus === 'APPROVED'">APPROVED</span>
+  <span class="badge bg-success" *ngIf="order.returnStatus === 'RETURNED'">RETURNED</span>
+  <span class="badge bg-danger" *ngIf="order.returnStatus === 'REJECTED'">REJECTED</span>
+</h5>
+
+
+    
+
+    <button class="btn btn-outline-dark w-100 mt-2"
+        (click)="downloadInvoice()">
+  Download Invoice
+</button>
+
+
+    <hr />
+    <!-- ORDER TIMELINE -->
+
+    <h5>Order Progress</h5>
+
+    <div class="order-timeline">
+      <!-- PLACED -->
+      <div
+        class="timeline-step"
+        [class.active]="
+          order.status === 'PLACED' ||
+          order.status === 'CONFIRMED' ||
+          order.status === 'SHIPPED' ||
+          order.status === 'DELIVERED'
+        "
+      >
+        <div class="circle">1</div>
+        <div class="label">Placed</div>
+      </div>
+
+      <div class="line"></div>
+
+      <!-- CONFIRMED -->
+      <div
+        class="timeline-step"
+        [class.active]="
+          order.status === 'CONFIRMED' || order.status === 'SHIPPED' || order.status === 'DELIVERED'
+        "
+      >
+        <div class="circle">2</div>
+        <div class="label">Confirmed</div>
+      </div>
+
+      <div class="line"></div>
+
+      <!-- SHIPPED -->
+      <div
+        class="timeline-step"
+        [class.active]="order.status === 'SHIPPED' || order.status === 'DELIVERED'"
+      >
+        <div class="circle">3</div>
+        <div class="label">Shipped</div>
+      </div>
+
+      <div class="line"></div>
+
+      <!-- DELIVERED -->
+      <div class="timeline-step" [class.active]="order.status === 'DELIVERED'">
+        <div class="circle">4</div>
+        <div class="label">Delivered</div>
+      </div>
+    </div>
+
+    <!-- CANCELLED WARNING -->
+    <div *ngIf="order.status === 'CANCELLED'" class="alert alert-danger mt-3">
+      ❌ This order has been cancelled. No further actions are allowed.
+    </div>
+
+    <hr>
+
+    <!-- ITEMS -->
+    <h4>Items</h4>
+
+    <div *ngFor="let item of order.items" class="d-flex justify-content-between mb-4 item-row">
+      <div class="d-flex">
+        <!-- PRIMARY IMAGE -->
+        <img [src]="item.images?.[0] || 'dum.webp'" class="item-img" />
+
+        <div class="ms-3">
+          <strong>{{ item.productName }}</strong>
+          <p>Qty: {{ item.quantity }}</p>
+          <p>Price: ₹{{ item.price }}</p>
+
+          <!-- THUMBNAILS -->
+          <div class="d-flex gap-2 mt-1">
+            <img *ngFor="let img of item.images?.slice(1)" [src]="img" class="order-thumb" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <strong>₹{{ item.total }}</strong>
+      </div>
+    </div>
+
+    <hr />
+
+    <h4>Total: ₹{{ order.totalPrice }}</h4>
+
+    <hr />
+
+    <!-- SHIPPING -->
+    <h4>Shipping Address</h4>
+    <p>
+      {{ order.shippingAddress.fullName }} <br />
+      {{ order.shippingAddress.street }}, {{ order.shippingAddress.city }} <br />
+      {{ order.shippingAddress.state }} - {{ order.shippingAddress.postalcode }} <br />
+      {{ order.shippingAddress.country }} <br />
+      Phone: {{ order.shippingAddress.phone }}
+    </p>
+
+    <hr />
+
+    <!-- ACTION BUTTONS -->
+    <div class="d-flex gap-3 mt-4">
+      <button class="btn btn-success" *ngIf="order.status === 'PLACED'" (click)="confirm()">
+        Confirm Order
+      </button>
+
+      <button class="btn btn-warning" *ngIf="order.status === 'CONFIRMED'" (click)="ship()">
+        Mark as Shipped
+      </button>
+
+      <button class="btn btn-success" *ngIf="order.status === 'SHIPPED'" (click)="deliver()">
+        Mark as Delivered
+      </button>
+
+      <button
+        class="btn btn-danger"
+        *ngIf="order.status === 'PLACED' || order.status === 'CONFIRMED'"
+        (click)="cancel()"
+      >
+        Cancel Order
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loader>
+  <div class="text-center mt-5">Loading order details...</div>
+</ng-template>

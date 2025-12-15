@@ -1,0 +1,224 @@
+<div class="container mt-4">
+  <h2>Admin Orders</h2>
+
+  <form [formGroup]="filterForm" class="row mb-3 g-2">
+    <div class="col-md-3">
+      <select class="form-select" formControlName="status">
+        <option value="">All Status</option>
+        <option value="PLACED">PLACED</option>
+        <option value="CONFIRMED">CONFIRMED</option>
+        <option value="SHIPPED">SHIPPED</option>
+        <option value="DELIVERED">DELIVERED</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select class="form-select" formControlName="paymentStatus">
+        <option value="">All Payments</option>
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="PENDING">PENDING</option>
+        <option value="FAILED">FAILED</option>
+        <option value="REFUNDED">REFUNDED</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select class="form-select" formControlName="returnStatus">
+        <option value="">All Returns</option>
+        <option value="REQUESTED">REQUESTED</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+        <option value="REFUNDED">REFUNDED</option>
+      </select>
+    </div>
+
+    <div class="col-md-3 d-flex gap-2">
+      <button type="button" class="btn btn-primary" (click)="applyFilters()">Apply</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="loading" class="text-center mt-4">Loading...</div>
+
+  <table *ngIf="!loading" class="table table-bordered table-hover mt-3">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Payment</th>
+        <th>Created</th>
+        <th>Shipped</th>
+        <th>Delivered</th>
+        <th width="200">Actions</th>
+        <th>Return</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let o of orders">
+        <td>#{{ o.orderId }}</td>
+        <td>{{ o.userEmail }}</td>
+        <td>₹{{ o.totalPrice }}</td>
+
+        <td>
+          <span class="badge bg-primary" *ngIf="o.status === 'PLACED'">PLACED</span>
+          <span class="badge bg-info" *ngIf="o.status === 'CONFIRMED'">CONFIRMED</span>
+          <span class="badge bg-warning" *ngIf="o.status === 'SHIPPED'">SHIPPED</span>
+          <span class="badge bg-success" *ngIf="o.status === 'DELIVERED'">DELIVERED</span>
+          <span class="badge bg-danger" *ngIf="o.status === 'CANCELLED'">CANCELLED</span>
+        </td>
+
+        <td>
+          <span class="badge bg-success" *ngIf="o.paymentStatus === 'SUCCESS'">PAID</span>
+
+          <span class="badge bg-warning" *ngIf="o.paymentStatus === 'PENDING'">PENDING</span>
+
+          <span class="badge bg-info text-dark" *ngIf="o.paymentStatus === 'REFUNDED'">
+            REFUNDED
+          </span>
+
+          <span class="badge bg-danger" *ngIf="o.paymentStatus === 'FAILED'"> FAILED </span>
+
+          <span class="badge bg-secondary" *ngIf="o.paymentStatus === 'CANCELLED'">
+            CANCELLED
+          </span>
+        </td>
+
+        <td>{{ o.createdAt | date : 'medium' }}</td>
+
+        <td>
+          <span *ngIf="o.shippedAt">{{ o.shippedAt | date : 'medium' }}</span>
+          <span *ngIf="!o.shippedAt" class="text-muted">—</span>
+        </td>
+
+        <td>
+          <span *ngIf="o.deliveredAt">{{ o.deliveredAt | date : 'medium' }}</span>
+          <span *ngIf="!o.deliveredAt" class="text-muted">—</span>
+        </td>
+
+        <td>
+          <button
+            class="btn btn-sm btn-outline-primary me-1"
+            [disabled]="loading"
+            (click)="view(o.orderId)"
+          >
+            View
+          </button>
+
+          <!-- ✅ NORMAL ORDER FLOW (Only when NO return requested) -->
+          <ng-container *ngIf="!o.returnStatus || o.returnStatus === 'NONE'">
+            <!-- PLACED → Confirm + Cancel -->
+            <button
+              class="btn btn-sm btn-outline-success me-1"
+              *ngIf="o.status === 'PLACED'"
+              (click)="confirm(o.orderId)"
+            >
+              Confirm
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger me-1"
+              *ngIf="o.status === 'PLACED'"
+              (click)="cancel(o.orderId)"
+            >
+              Cancel
+            </button>
+
+            <!-- CONFIRMED → Ship + Cancel -->
+            <button
+              class="btn btn-sm btn-outline-warning me-1"
+              *ngIf="o.status === 'CONFIRMED'"
+              (click)="ship(o.orderId)"
+            >
+              Ship
+            </button>
+
+            <button
+              class="btn btn-sm btn-outline-danger me-1"
+              *ngIf="o.status === 'CONFIRMED'"
+              (click)="cancel(o.orderId)"
+            >
+              Cancel
+            </button>
+
+            <!-- SHIPPED → Deliver only -->
+            <button
+              class="btn btn-sm btn-outline-success me-1"
+              *ngIf="o.status === 'SHIPPED'"
+              (click)="deliver(o.orderId)"
+            >
+              Deliver
+            </button>
+          </ng-container>
+
+          <!-- ✅ RETURN FLOW (Overrides everything else) -->
+          <ng-container *ngIf="o.returnStatus === 'REQUESTED'">
+            <button class="btn btn-sm btn-outline-success me-1" (click)="approveReturn(o.orderId)">
+              Approve Return
+            </button>
+
+            <button class="btn btn-sm btn-outline-danger me-1" (click)="rejectReturn(o.orderId)">
+              Reject Return
+            </button>
+          </ng-container>
+
+          <!-- ✅ FINAL STATES (NO ACTIONS) -->
+          <span class="text-muted" *ngIf="o.status === 'DELIVERED' && o.returnStatus === 'NONE'">
+            ✅ Completed
+          </span>
+
+          <span class="text-muted" *ngIf="o.returnStatus === 'RETURNED'"> 💸 Returned </span>
+
+          <span class="text-muted" *ngIf="o.returnStatus === 'REJECTED'"> ❌ Return Rejected </span>
+        </td>
+
+        <td>
+          <span *ngIf="o.returnStatus && o.returnStatus === 'RETURNED'" class="badge bg-success">
+            {{ o.returnStatus }}
+          </span>
+
+          <span *ngIf="o.returnStatus && o.returnStatus === 'REJECTED'" class="badge bg-danger">
+            {{ o.returnStatus }}
+          </span>
+          <span *ngIf="o.returnStatus && o.returnStatus === 'APPROVED'" class="badge bg-info">
+            {{ o.returnStatus }}    
+          </span>
+          <span *ngIf="o.returnStatus && o.returnStatus === 'REQUESTED'" class="badge bg-warning">
+            {{ o.returnStatus }}
+          </span>
+          <span *ngIf="o.returnStatus && o.returnStatus === 'NONE'" class="badge bg-warning">
+            -
+          </span>
+
+          <span *ngIf="!o.returnStatus" class="text-muted">—</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ✅ PAGINATION CONTROLS -->
+  <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+    <button
+      class="btn btn-outline-secondary"
+      [disabled]="page === 0 || loading"
+      (click)="prevPage()"
+    >
+      ← Previous
+    </button>
+
+    <span class="fw-bold"> Page {{ page + 1 }} of {{ totalPages }} </span>
+
+    <button
+      class="btn btn-outline-secondary"
+      [disabled]="page + 1 >= totalPages || loading"
+      (click)="nextPage()"
+    >
+      Next →
+    </button>
+  </div>
+</div>

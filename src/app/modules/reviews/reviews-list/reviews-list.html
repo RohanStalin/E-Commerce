@@ -1,0 +1,76 @@
+<div class="reviews-root">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Customer reviews</h4>
+    <div>
+      <button class="btn btn-outline-primary btn-sm" (click)="startCreate()">Write a review</button>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="d-flex gap-2 mb-3 align-items-center">
+    <label class="mb-0">Filter</label>
+    <select class="form-select form-select-sm w-auto" (change)="changeFilterRating($any($event.target).value ? +$any($event.target).value : null)">
+      <option value="">All</option>
+      <option *ngFor="let r of [5,4,3,2,1]" [value]="r">{{ r }} ★</option>
+    </select>
+
+    <label class="mb-0 ms-3">Sort</label>
+    <select class="form-select form-select-sm w-auto" (change)="changeSort($any($event.target).value)">
+      <option value="newest">Newest</option>
+      <option value="oldest">Oldest</option>
+      <option value="high">Highest rating</option>
+      <option value="low">Lowest rating</option>
+    </select>
+  </div>
+
+  <!-- Review form (create / edit) -->
+  <div *ngIf="showForm">
+    <app-review-form
+      [mode]="editingReview ? 'edit' : 'create'"
+      [initial]="editingReview"
+      (onSubmit)="editingReview ? submitEdit($event) : submitCreate($event)"
+      (onCancel)="cancelForm()">
+    </app-review-form>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="text-center my-3">
+    <div class="spinner-border"></div>
+  </div>
+
+  <!-- List -->
+  <div *ngIf="!loading() && reviews().length === 0" class="text-muted">No reviews yet</div>
+
+  <div *ngFor="let r of reviews()" class="card mb-2 p-3">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <strong>{{ r.userEmail }}</strong>
+        <span *ngIf="r.verifiedPurchase" class="badge bg-success ms-2">Verified purchase</span>
+        <div class="small text-muted">{{ r.createdAt | date:'medium' }}</div>
+      </div>
+
+      <div class="text-end">
+        <app-star-rating [value]="r.rating" [max]="5"></app-star-rating>
+        <div class="mt-2">
+          <button *ngIf="isOwnedByCurrentUser(r)" class="btn btn-sm btn-link" (click)="startEdit(r)">Edit</button>
+          <button *ngIf="isOwnedByCurrentUser(r)" class="btn btn-sm btn-link text-danger" (click)="deleteReview(r)">Delete</button>
+          <!-- Admin delete would also trigger same deleteReview; you can conditionally render admin actions by injecting Auth service -->
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2">{{ r.comment }}</div>
+  </div>
+
+  <!-- Pagination -->
+  <nav *ngIf="totalPages() > 1" class="mt-3">
+    <ul class="pagination">
+      <li class="page-item" [class.disabled]="page === 0"><a class="page-link" (click)="load(page - 1)">Previous</a></li>
+      <li *ngFor="let _ of [].constructor(totalPages()); index as i" class="page-item" [class.active]="i === page">
+        <a class="page-link" (click)="load(i)">{{ i + 1 }}</a>
+      </li>
+      <li class="page-item" [class.disabled]="page === totalPages() - 1"><a class="page-link" (click)="load(page + 1)">Next</a></li>
+    </ul>
+  </nav>
+</div>

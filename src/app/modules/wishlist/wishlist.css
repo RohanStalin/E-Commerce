@@ -1,0 +1,7 @@
+.card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+.card-body {
+  padding: 10px;
+}

@@ -1,0 +1,84 @@
+<div class="container mt-4">
+  <h2 class="mb-4">Products</h2>
+
+  <!-- Search & Filters -->
+  <div class="row mb-3 g-2">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        placeholder="Search"
+        [(ngModel)]="q"
+        (keyup.enter)="loadProducts()"
+      />
+    </div>
+
+    <div class="col-md-2">
+      <input class="form-control" placeholder="Min Price" [(ngModel)]="min" />
+    </div>
+
+    <div class="col-md-2">
+      <input class="form-control" placeholder="Max Price" [(ngModel)]="max" />
+    </div>
+
+    <div class="col-md-1">
+      <button class="btn btn-primary w-100" (click)="loadProducts()">Apply</button>
+    </div>
+
+    <div class="col-md-1">
+  <button class="btn btn-outline-secondary w-100" (click)="resetFilters()">
+    Reset
+  </button>
+</div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="text-center">
+    <p>Loading...</p>
+  </div>
+
+  <!-- Product List -->
+  <div class="row" *ngIf="!loading">
+    <div class="product-card" *ngFor="let p of products" [routerLink]="['/products', p.id]">
+
+ <!-- HEART BUTTON -->
+  <div class="wishlist-heart-btn" (click)="$event.stopPropagation()">
+    <wishlist-heart
+      [active]="p.inWishlist"
+      (toggleEvent)="toggleWishlist(p, $event)">
+    </wishlist-heart>
+  </div>
+
+      <img
+        [src]="p.images?.length ? p.images[0] : '/dum.webp'"
+        class="product-img"
+        alt="{{ p.name }}"
+      />
+
+      <div class="product-info">
+        <h3>{{ p.name }}</h3>
+
+        <p class="description">{{ p.description }}</p>
+
+        <p><strong>Brand:</strong> {{ p.brand }}</p>
+        <p><strong>Rating:</strong> ⭐ {{ p.rating }}</p>
+
+        <p class="price">₹{{ p.price }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="d-flex justify-content-center gap-3 mt-4" *ngIf="page">
+    <button class="btn btn-primary" (click)="prevPage()" [disabled]="page.number === 0">
+      Previous
+    </button>
+
+    <button
+      class="btn btn-primary"
+      (click)="nextPage()"
+      [disabled]="page.number >= page.totalPages - 1"
+    >
+      Next
+    </button>
+  </div>
+</div>

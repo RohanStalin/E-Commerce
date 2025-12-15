@@ -1,0 +1,37 @@
+.snackbar {
+  position: fixed;
+  top: 20px; /* ⬆️ moved from bottom to top */
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px); /* start above */
+  padding: 14px 22px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 500;
+  color: white;
+  min-width: 260px;
+  text-align: center;
+
+  opacity: 0;
+  animation: slide-down 0.3s ease-out forwards; /* ⬇️ new animation */
+  z-index: 9999;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+
+/* COLORS */
+.snackbar.success { background-color: #2ecc71; }
+.snackbar.error   { background-color: #e74c3c; }
+.snackbar.warning { background-color: #f39c12; }
+.snackbar.info    { background-color: #3498db; }
+
+/* Slide DOWN from top */
+@keyframes slide-down {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px); /* start above */
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0); /* settle into place */
+  }
+}

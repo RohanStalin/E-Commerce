@@ -1,0 +1,46 @@
+<div class="container mt-5" style="max-width: 400px;">
+  <h2 class="text-center mb-4">Register</h2>
+
+
+  <form (ngSubmit)="register()">
+
+    <div class="mb-3">
+      <label>Username</label>
+      <input 
+        class="form-control"
+        [ngModel]="username()"
+        (ngModelChange)="username.set($event)"
+        name="username"
+        required
+        [disabled]="loading()"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label>Password</label>
+      <input 
+        type="password"
+        class="form-control"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        name="password"
+        required
+        [disabled]="loading()"
+      >
+    </div>
+
+    <button class="btn btn-success w-100" [disabled]="loading()">
+      @if (!loading()) {
+        Register
+      } @else {
+        Processing...
+      }
+    </button>
+
+  </form>
+
+  <p class="text-center mt-3">
+    Already have an account? 
+    <a routerLink="/login">Login</a>
+  </p>
+</div>

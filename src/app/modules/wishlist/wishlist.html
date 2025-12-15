@@ -1,0 +1,57 @@
+<div class="container mt-4">
+
+  <h2 class="mb-3">My Wishlist</h2>
+
+  <div *ngIf="loading" class="text-center p-4">
+    <p>Loading...</p>
+  </div>
+
+  <div class="row gy-3">
+
+    <div *ngFor="let item of wishlist" class="col-md-3 col-sm-6">
+      <div class="card h-100">
+
+        <img 
+          [src]="item.imageUrl || 'assets/no-image.png'"
+          class="card-img-top"
+          alt="{{ item.productName }}"
+          style="height: 180px; object-fit: cover;"
+        >
+
+        <div class="card-body">
+          <h5 class="card-title">{{ item.productName }}</h5>
+          <p class="card-text">
+            ₹{{ item.price }}
+          </p>
+        </div>
+
+        <div class="card-footer text-end">
+          <button class="btn btn-danger btn-sm" (click)="remove(item)">
+            Remove
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="d-flex justify-content-between align-items-center mt-4">
+    
+    <button class="btn btn-outline-secondary"
+            (click)="previous()"
+            [disabled]="page === 0">
+      Previous
+    </button>
+
+    <span>Page {{ page + 1 }} / {{ totalPages }}</span>
+
+    <button class="btn btn-outline-secondary"
+            (click)="next()"
+            [disabled]="page + 1 >= totalPages">
+      Next
+    </button>
+  </div>
+
+</div>
